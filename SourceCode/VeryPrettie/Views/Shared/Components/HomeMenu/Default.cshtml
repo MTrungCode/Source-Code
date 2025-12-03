@@ -1,0 +1,31 @@
+﻿@*<nav class="nav-menu py-3 d-none d-xl-block">
+    <ul>
+        <li class="active"><a href="/">Trang chủ</a></li>
+        <li class="drop-down">
+            <a href="/danhmuc/hoa-sinh-nhat">Hoa sinh nhật</a>
+            <ul>
+                <li><a href="/sanpham/sinh-nhat-ba-me">Sinh nhật ba mẹ</a></li>
+                <li><a href="/trang/sinh-nhat-nguoi-yeu">Sinh nhật người yêu</a></li>
+            </ul>
+        </li>
+        <li><a href="/danhmuc/hoa-cuoi">Hoa đám cưới</a></li>
+        <li><a href="/danhmuc/hoa-chuc-mung">Hoa chúc mừng</a></li>
+        <li><a href="/trang/theo-chu-de">Theo chủ đề</a></li>
+    </ul>
+</nav>*@
+
+<nav class="nav-menu py-3 d-none d-xl-block">
+    @Html.Raw(Model)
+</nav>
+
+<div class="user-tools d-flex align-items-center">
+    <div class="vr"></div>
+    <a href="/wishlist" class="btn">
+        <i class="icofont-heart"></i> Wishlist
+        <span id="wishlist-badge" class="badge bg-danger">@ViewData["wishlist"]</span>
+    </a>
+    <a href="/shopping/cart" class="btn">
+        <i class="icofont-cart"></i> Cart
+        <span id="cart-badge" class="badge bg-danger">@ViewData["cart"]</span>
+    </a>
+</div>

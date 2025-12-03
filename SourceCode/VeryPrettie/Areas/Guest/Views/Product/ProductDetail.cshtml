@@ -1,0 +1,180 @@
+﻿@using VeryPrettie.Common
+@using System.Collections.Specialized
+@using VeryPrettie.Models.Entities
+@model Product
+@{
+    ViewData["Title"] = "Product Detail";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<ProductImage> images = Model.ProductImages.ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product.css" asp-append-version="true" />
+}
+
+<section id="product-detail">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 col-sm-12 mb-3 mb-md-0">
+                @if(images.Count() == 0) {
+                    <img class="w-100" src="~/img/no-image.jpg">
+                } else {
+                    <div class="product-images">
+                        @for(int i = 1; i <= images.Count(); i++) {
+                            ProductImage image = images[i - 1];
+                            <fieldset id="f@(i)1" class="@(i == 1 ? " active" : "")">
+                                <div class="product-image">
+                                    <img class="img-fluid" src="@image.Url">
+                                </div>
+                            </fieldset>
+                        }
+                        <div class="d-flex product-thumbs">
+                            @for (int i = 1; i <= images.Count(); i++) {
+                                ProductImage image = images[i - 1];
+                                <div id="f@(i)" class="thumb@( i == 1 ? " active" : "")">
+                                    <img src="@image.Url">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="col-md-7 col-sm-12 mb-3 mb-md-0">
+                <h3 class="product-name mb-4">@Model.Name</h3>
+                @{
+                    double discount = Model.Discount ?? 0;
+                    double price = Model.Price;
+                    int compare = DateTime.Compare(Model.PromotionEnd ?? DateTime.Today.AddDays(-1), DateTime.Now);
+                }
+                <div class="d-flex align-items-center mb-3">
+                    @if (discount == 0 || compare < 0) {
+                        <h4 class="text-danger product-price mb-0">$ @price</h4>
+                    } else {
+                        <s class="me-2">$ @price</s>
+                        <h4 class="text-danger product-price mb-0">$ @(price - discount)</h4>
+                    }
+                </div>
+                <p>@Model.ViewCount @(Model.ViewCount > 1 ? " views" : " view")</p>
+                <p>@Model.Quantity pieces available</p>
+
+                <div class="product-order">
+                    <form class="bs-form-custom" method="post" action="">
+                        <div class="input-group input-quantity mb-4">
+                            <button class="btn btn-outline-secondary" type="button" id="btn-minus"><i class='bx bx-minus'></i></button>
+                            <input type="text" class="form-control text-center" name="quantity" id="quantity" value="1" maxlength="6" required>
+                            <button class="btn btn-outline-secondary" type="button" id="btn-plus"><i class='bx bx-plus'></i></button>
+                        </div>
+                        @{ bool canAddToCart = (bool) (ViewData["canAddToCart"] ?? true); }
+                        <button id="add-to-cart" type="button" class="btn btn-lg btn-outline-success@(canAddToCart ? "" : " disabled")"
+                            onclick="addToCart(@Model.Id)"><i class='bx bx-cart'></i> Add to cart </button>
+                        <button type="submit" class="btn btn-lg btn-primary"> Buy now </button>
+                    </form>
+                    @if ((bool) (ViewData["canAddWishlist"] ?? true)) {
+                        <button id="add-wishlist" onclick="addWishlist(@Model.Id)" 
+                            class="btn p-0 mt-3"><i class="icofont-heart"></i> Add to wishlist</button>
+                    }
+                    @if (!canAddToCart) {
+                        <p class="text-danger my-3">The product already exists in the shopping cart!</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="product-description">
+            <h4 class="title bg-light p-3">Product Description</h4>
+            <div class="mt-3 px-3">
+                @Html.Raw(Model.Content)
+            </div>
+        </div>
+
+
+    </div>
+</section>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(".product-thumbs .thumb").hover(function () {
+            $(".product-thumbs .thumb").removeClass("active");
+            $(this).addClass("active");
+
+            current_fs = $(".active");
+
+            next_fs = $(this).attr('id');
+            next_fs = "#" + next_fs + "1";
+
+            $(".product-images fieldset").removeClass("active");
+            $(next_fs).addClass("active");
+
+            /*current_fs.animate({}, {
+                step: function () {
+                    current_fs.css({
+                        'display': 'none',
+                        'position': 'relative'
+                    });
+                    next_fs.css({
+                        'display': 'block'
+                    });
+                }
+            });*/
+        });
+
+        $('.input-quantity #quantity').inputFilter(function (value) {
+            return /^\d*$/.test(value);
+        });
+
+        function addWishlist(id) {
+            var data = new FormData();
+            data.append("id", id);
+            $.ajax({
+                type: "POST",
+                url: "/product/add-to-wishlist",
+                processData: false,
+                contentType: false,
+                data: data,
+                success: function (result) {
+                    if (result.error) {
+                        console.log(result.msg);
+                    } else {
+                        $("#wishlist-badge").text(result.msg);
+                        $("#add-wishlist").remove();
+                    }
+                }, error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function addToCart(id) {
+            var data = new FormData();
+            data.append("id", id);
+            $.ajax({
+                type: "POST",
+                url: "/product/add-to-cart",
+                processData: false,
+                contentType: false,
+                data: data,
+                success: function (result) {
+                    if (result.error) {
+                        console.log(result.msg);
+                    } else {
+                        $("#cart-badge").text(result.msg);
+                        $("#add-to-cart").addClass("disabled");
+                    }
+                }, error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        $("#btn-plus").click(() => {
+            var value = $("#quantity").val();
+            $("#quantity").val(++value);
+        });
+
+        $("#btn-minus").click(() => {
+            var value = $("#quantity").val();
+            if (value && value > 1) {
+                $("#quantity").val(--value);
+            }
+        });
+    </script>
+}

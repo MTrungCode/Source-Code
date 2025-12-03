@@ -1,0 +1,112 @@
+﻿@import "variable";
+
+.navbar-nav {
+    .nav-item {
+        .nav-link.active {
+            color: $razzle-dazzle-rose;
+        }
+    }
+}
+
+.product-list {
+    .product-item {
+        a {
+            color: $default-color;
+
+            .thumb-container {
+                overflow: hidden;
+
+                .thumb-preview {
+                    height: 300px;
+                    background: no-repeat center center scroll;
+                    background-size: cover;
+                    transition: all 0.3s ease;
+
+                    &:hover {
+                        transform: scale(1.1);
+                    }
+                }
+            }
+
+            .title {
+                padding: 10px 20px 5px 20px;
+                font-size: 14px;
+                font-weight: 600;
+                text-transform: uppercase;
+                transition: all 0.3s ease;
+
+                &:hover {
+                    color: $razzle-dazzle-rose;
+                }
+            }
+
+            .meta {
+                padding: 5px 20px 10px 20px;
+                font-size: 14px;
+                display: flex;
+                justify-content: space-between;
+            }
+        }
+    }
+}
+
+#product-detail {
+    .product-images {
+        fieldset {
+            display: none;
+        }
+
+        fieldset.active {
+            display: block;
+            border: 1px solid $default-border-color;
+        }
+
+        .product-thumbs {
+            margin-top: 10px;
+
+            .thumb {
+                width: 60px;
+                height: 60px;
+                border: 1px solid $default-border-color;
+                margin-right: 10px;
+                opacity: 0.4;
+                cursor: pointer;
+                position: relative;
+
+                img {
+                    width: 100%;
+                    object-fit: cover
+                }
+            }
+
+            .thumb.active {
+                opacity: 1;
+            }
+        }
+    }
+
+    .product-order {
+        .input-quantity {
+            width: 150px;
+
+            .btn {
+                line-height: 1;
+            }
+        }
+    }
+
+    .product-description {
+        margin-top: 40px;
+
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+    }
+}
+
+#add-wishlist {
+    &:hover {
+        color: $razzle-dazzle-rose;
+    }
+}

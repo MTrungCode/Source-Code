@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Very Prettie</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+Pro:ital,wght@0,200;0,300;0,400;0,600;0,700;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/icofont/icofont.min.css" />
+    <link rel="stylesheet" href="~/lib/boxicons/css/boxicons.min.css" />
+    @*<link rel="stylesheet" href="~/VeryPrettie.styles.css" asp-append-version="true" />*@
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header id="header" class="fixed-top bg-white border">
+        <div class="container">
+            <div class="d-flex align-items-center">
+                <div class="logo me-auto">
+                    <a href="/">
+                        <span class="text-lowercase">Very Prettie</span>
+                    </a>
+                </div>
+                @await Component.InvokeAsync("HomeMenu")
+            </div>
+        </div>
+    </header>
+
+    <main role="main" class="mh-500">
+        @RenderBody()
+    </main>
+
+    <footer class="footer bg-light py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-7 col-sm-12 mb-md-0 mb-3">
+                    <p class="text-uppercase">WELCOME TO VERY PRETTIE!</p>
+                    <div class="description">
+                        Thank you for visiting Very Prettie! We hope you have a great time looking at pretty nail art products.
+                        Follow us on Facebook / Instagram for giveaways, promotions, & more...
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-12">
+                    <p class="text-uppercase">ADDRESS</p>
+                    <div class="description">
+                        <span class="d-block">Very Prettie</span>
+                        <span class="d-block">3900 Prospect Ave. Unit D Yorba Linda, CA 92886</span>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-12">
+                    <p class="text-uppercase">FIND US ON</p>
+                    <div class="social">
+                        <a href="#"><i class="icofont-facebook"></i></a>
+                        <a href="#"><i class="icofont-twitter"></i></a>
+                        <a href="#"><i class="icofont-youtube"></i></a>
+                        <a href="#"><i class="icofont-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

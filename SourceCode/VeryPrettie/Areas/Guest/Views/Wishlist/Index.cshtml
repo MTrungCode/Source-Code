@@ -1,0 +1,127 @@
+﻿@using VeryPrettie.Common
+@using System.Collections.Specialized
+@using VeryPrettie.Models.Entities
+@model ResponsePageList
+@{
+    ViewData["Title"] = "Wishlist";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<dynamic> data = (Model.data == null) ? new List<dynamic>() : Model.data.ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product.css" asp-append-version="true" />
+    <style type="text/css">
+        .thumb-preview {
+            height: 150px !important;
+        }
+    </style>
+}
+
+<section id="wishlist" class="mh-600">
+    <div class="container">
+        <h3 class="mb-4">MY WISHLIST</h3>
+        <div class="wishlist my-3">
+            @if(data.Count() == 0) {
+                <p>There is no item.</p>
+            }
+            <ul class="list-group product-list list-group-flush">
+                @foreach (var item in data) {
+                    List<ProductImage> images = item.ProductImages;
+                    string avatar = images.Count() > 0 ? images.First().Url : "img/no-image.jpg";
+                    <li class="list-group-item product-item px-0 py-3">
+                        <div class="row">
+                            <div class="col-md-2 col-sm-12 mb-3 mb-md-0">
+                                <a href="/product?s=@item.Slug" onclick="productView(@item.Id)">
+                                    <div class="thumb-container">
+                                        <div class="thumb-preview" style="background-image: url('/@avatar')"></div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-10 col-sm-12">
+                                <div class="d-flex flex-column h-100">
+                                    <div class="product-info">
+                                        <a href="/product?s=@item.Slug" onclick="productView(@item.Id)">
+                                            <div class="title p-0 mb-3">@item.Name</div>
+                                        </a>
+                                        @{
+                                            double discount = item.Discount ?? 0;
+                                            double price = item.Price;
+                                            int compare = DateTime.Compare(item.PromotionEnd ?? DateTime.Today.AddDays(-1), DateTime.Now);
+                                            double newPrice = (discount == 0 || compare < 0) ? price : (price - discount);
+                                        }
+                                        <div class="d-flex align-items-center mb-3">
+                                            @if (newPrice != price) {
+                                                <s class="me-2">$ @price</s>
+                                            }
+                                            <div class="text-danger">$ @newPrice</div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-auto d-flex align-items-center">
+                                        <button type="button" class="btn btn-outline-success"><i class='bx bx-cart'></i> Add to cart </button>
+                                        <form method="post" action="/wishlist/delete">
+                                            <input type="hidden" name="id" value="@item.Id">
+                                            <button type="submit" class="btn text-danger"><i class="icofont-trash"></i> Remove from wishlist</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+        <!-- Pagination -->
+        @if (Model.total_page > 1) {
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    @if (Model.current_page > 1) {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", 
+                                new { page = Model.current_page - 1, size = Model.page_size })" 
+                                    aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    }
+                    @for (int i = 1; i <= Model.total_page; i++) {
+                        <li class="page-item @(i == Model.current_page ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", 
+                                new { page = i, size = Model.page_size })">@i</a>
+                        </li>
+                    }
+                    @if (Model.current_page < Model.total_page) {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", 
+                                new { page = Model.current_page + 1, size = Model.page_size })"
+                                    aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script type="text/javascript">
+        function productView(id) {
+            var data = new FormData();
+            data.append("id", id);
+            $.ajax({
+                type: "POST",
+                url: "/product/increase-view-count",
+                processData: false,
+                contentType: false,
+                async: false,
+                data: data,
+                success: function (result) {
+                    if (result.error) { console.log(result.msg); }
+                }, error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+    </script>
+}

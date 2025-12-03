@@ -1,0 +1,90 @@
+﻿@using VeryPrettie.Common
+@using System.Collections.Specialized
+@using VeryPrettie.Models
+@using VeryPrettie.Models.Entities
+@model List<CartModel>
+@{
+    ViewData["Title"] = "Shopping cart";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product.css" asp-append-version="true" />
+    <style type="text/css">
+        .thumb-preview {
+            height: 150px !important;
+        }
+    </style>
+}
+
+<section id="shopping-cart" class="mh-600">
+    <div class="container">
+        <h3 class="mb-4">SHOPPING CART</h3>
+        <div class="shopping-cart my-3">
+            @if(Model.Count() == 0) {
+                <p>There is no item.</p>
+            }
+            <ul class="list-group product-list list-group-flush">
+                @foreach (var item in Model) {
+                    List<ProductImage> images = item.ProductImages;
+                    string avatar = images.Count() > 0 ? images.First().Url : "img/no-image.jpg";
+                    <li class="list-group-item product-item px-0 py-3">
+                        <div class="row">
+                            <div class="col-md-2 col-sm-12 mb-3 mb-md-0">
+                                <a href="/product?s=@item.Slug" onclick="productView(@item.ProductId)">
+                                    <div class="thumb-container">
+                                        <div class="thumb-preview" style="background-image: url('/@avatar')"></div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-10 col-sm-12">
+                                <div class="d-flex flex-column h-100">
+                                    <div class="product-info">
+                                        <a href="/product?s=@item.Slug" onclick="productView(@item.ProductId)">
+                                            <div class="title p-0 mb-3">@item.ProductName</div>
+                                        </a>
+                                        <div class="d-flex align-items-center mb-3">
+                                            @if (item.NewPrice == item.Price) {
+                                                <s class="me-2">$ @item.Price</s>
+                                            }
+                                            <div class="text-danger">$ @item.NewPrice</div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-auto d-flex align-items-center">
+                                        <button type="button" class="btn btn-outline-success"><i class='bx bx-cart'></i> Add to cart </button>
+                                        <form method="post" action="/wishlist/delete">
+                                            <input type="hidden" name="id" value="@item.ProductId">
+                                            <button type="submit" class="btn text-danger"><i class="icofont-trash"></i> Remove from wishlist</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script type="text/javascript">
+        function productView(id) {
+            var data = new FormData();
+            data.append("id", id);
+            $.ajax({
+                type: "POST",
+                url: "/product/increase-view-count",
+                processData: false,
+                contentType: false,
+                async: false,
+                data: data,
+                success: function (result) {
+                    if (result.error) { console.log(result.msg); }
+                }, error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+    </script>
+}

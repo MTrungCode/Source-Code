@@ -1,0 +1,276 @@
+﻿@using VeryPrettie.Common
+@using VeryPrettie.Models.Entities
+@using System
+@model ResponsePageList
+@{
+    ViewData["Title"] = "Page setting";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    List<dynamic> data = (Model.data == null) ? new List<dynamic>() : Model.data.ToList();
+    string errMsg = (ViewData["errMsg"] ?? string.Empty).ToString() ?? string.Empty;
+}
+
+<div class="container py-4">
+    @if(!string.IsNullOrEmpty(errMsg)) {
+        <div class="alert alert-danger" role="alert">
+            Error: @errMsg
+        </div>
+    }
+    <h5 class="mb-3">Page info setting</h5>
+
+    <p class="mt-4">List of group setting</p>
+    <div class="table-responsive">
+        <table class="table table-bordered table-primary">
+            <thead>
+                <tr>
+                    <th scope="col">
+                        <div class="form-check d-flex justify-content-center">
+                            <input class="form-check-input" type="checkbox" id="selectAll">
+                        </div>
+                    </th>
+                    <th scope="col">#</th>
+                    <th scope="col">ID</th>
+                    <th scope="col">Code</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < data.Count(); i++) {
+                    var item = data[i];
+                    <tr>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" name="select[]" value="@item.Id">
+                            </div>
+                        </td>
+                        <td class="text-center" scope="row">@(i + 1)</td>
+                        <td class="text-center">@item.Id</td>
+                        <td class="text-center">
+                            <a href="/admin/page-setting/group/@(item.Id)/parameters">@item.Code</a>
+                        </td>
+                        <td class="text-center">
+                            <a href="/admin/page-setting/group/@(item.Id)/parameters">@item.Name</a>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn text-primary" onclick="onUpdate(@i)"><i class="icofont-edit"></i></button>
+                            <button class="btn text-danger" onclick="onDelete(@i)"><i class="icofont-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between">
+        <div class="action-group">
+            <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addModal">
+                <i class="icofont-plus"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="onDelete(-1)"><i class="icofont-trash"></i></button>
+        </div>
+        <!-- Pagination -->
+        @if (Model.total_page > 1) {
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    @if (Model.current_page > 1) {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.current_page - 1, size = Model.page_size })" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    }
+                    @for (int i = 1; i <= Model.total_page; i++) {
+                        <li class="page-item @(i == Model.current_page ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = i, size = Model.page_size })">@i</a>
+                        </li>
+                    }
+                    @if (Model.current_page < Model.total_page) {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.current_page + 1, size = Model.page_size })" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div class="toast" id="toastNotification">
+        <div class="toast-header">
+            <strong class="me-auto"><i class="icofont-info-circle"></i> Notification!</strong>
+            <small>Just now</small>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body">
+            <p class="mb-0" id="msg"></p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: add -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addModalLabel">Add new data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="add-form" method="post" action="/admin/page-setting/create">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12">
+                            <div class="mb-3">
+                                <label for="Code" class="form-label">Code</label>
+                                <input type="text" class="form-control" id="Code" name="Code" required />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <div class="mb-3">
+                                <label for="Name" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="Name" name="Name" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: update -->
+<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateModalLabel">Update data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="update-form" method="post" action="/admin/page-setting/update">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12">
+                            <div class="mb-3">
+                                <label for="Code" class="form-label">Code</label>
+                                <input type="text" class="form-control" id="Code" name="Code" required />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <div class="mb-3">
+                                <label for="Name" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="Name" name="Name" required />
+                            </div>
+                        </div>
+                        <input id="Id" type="hidden" name="Id" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: delete -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="delete-form" method="post" action="/admin/page-setting/delete">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+
+                    <p>Are you sure to delete?</p>
+                    <p class="text-danger" id="content"></p>
+                    <div class="alert alert-danger" role="alert">
+                        Note that you need to delete all parameters of this group setting first!
+                    </div>
+
+                    <input id="Id" type="hidden" name="Id" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="deleteData()">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        function onUpdate(i) {
+            var data = (@Json.Serialize(data))[i];
+            console.log(data);
+            var form = $("#update-form");
+            form.find("#Id").val(data["id"]);
+            form.find("#Code").val(data["code"]);
+            form.find("#Name").val(data["name"]);
+            $('#updateModal').modal('show');
+        }
+
+        $("#selectAll").click(function () {
+            var isChecked = $(this).is(':checked');
+            $('input[name="select[]"]').prop("checked", isChecked);
+        });
+
+        function onDelete(i) {
+            var form = $("#delete-form");
+            form.find("#Id").val(-1);
+            var content = "";
+            if (i >= 0) {
+                var data = (@Json.Serialize(data))[i];
+                console.log(data);
+                form.find("#Id").val(data["id"]);
+
+                content = data["name"];
+            }
+            if (i < 0) {
+                const checkboxes = document.querySelectorAll('input[name="select[]"]');
+                const checkedItems = Array.from(checkboxes).filter(checkbox => checkbox.checked);
+                if (checkedItems.length == 0) {
+                    $("#toastNotification #msg").text("There is no selected item");
+                    $("#toastNotification").toast("show");
+                    return;
+                }
+                content = "All selected items";
+            }
+
+            form.find("#content").text(content);
+            $('#deleteModal').modal('show');
+        }
+
+        function deleteData() {
+            var arrValue;
+            var value = $("#delete-form").find("#Id").val();
+            if (value >= 0) {
+                arrValue = [value];
+            } else {
+                const checkboxes = document.querySelectorAll('input[name="select[]"]');
+                const checkedItems = Array.from(checkboxes).filter(checkbox => checkbox.checked);
+                arrValue = checkedItems.map(checkbox => checkbox.value);
+            }
+            for (var item of arrValue) {
+                $("#delete-form").append('<input type="hidden" name="ids[]" value="' + item + '" /> ');
+            }
+            $("#delete-form").trigger('submit');
+        }
+    </script>
+}

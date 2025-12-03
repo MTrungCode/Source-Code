@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Very Prettie</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+Pro:ital,wght@0,200;0,300;0,400;0,600;0,700;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/icofont/icofont.min.css" />
+    <link rel="stylesheet" href="~/lib/select2/css/select2.min.css" />
+    <link rel="stylesheet" href="~/lib/select2-bootstrap-5-theme/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-datepicker/css/bootstrap-datepicker.min.css" />
+    <link rel="stylesheet" href="~/lib/light-gallery/css/lightgallery.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="wrapper" class="d-flex">
+        <div class="sidebar">
+            <div class="logo">
+                <a href="/admin" class="d-block text-center my-3">
+                    <span class="text-lowercase">Very Prettie</span>
+                </a>
+            </div>
+            <hr />
+            @{
+                string activeMenu = "";
+            }
+            <div class="list-group list-group-flush">
+                <a href="/admin/menu-setting" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("menu-setting") ? " active" : "")">
+                    <i class="icofont-sub-listing"></i>Menu setting
+                </a>
+                <a href="/admin/carousel-slider" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("carousel-slider") ? " active" : "")">
+                    <i class="icofont-interface"></i>Carousel slider
+                </a>
+                <a href="/admin/page-setting" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("page-setting") ? " active" : "")">
+                    <i class="icofont-page"></i>Page setting
+                </a>
+                <a href="/admin/category" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("category") ? " active" : "")">
+                    <i class="icofont-flora-flower"></i>Product
+                </a>
+                <a href="/admin/account" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("account") ? " active" : "")">
+                    <i class="icofont-users-alt-5"></i>Account
+                </a>
+                @*<a href="/admin/sysparameter" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("sysparameter") ? " active" : "")">
+                    <i class="icofont-tools-alt-2"></i>System parameter
+                </a>*@
+                <a href="/admin/help" class="list-group-item
+                   list-group-item-action@(activeMenu.Equals("help") ? " active" : "")">
+                    <i class="icofont-book-alt"></i>Help
+                </a>
+            </div>
+        </div>
+
+        <div class="main-page">
+            <div class="container-fluid d-none d-xl-block" id="top-menu">
+                <nav class="navbar navbar-expand-sm">
+                    <div class="collapse navbar-collapse nav-menu d-flex align-items-center">
+                        <ul>
+                            <li>
+                                <a class="sidebar-toggle" href="#" role="button"><i class="icofont-navigation-menu"></i></a>
+                            </li>
+                            
+                        </ul>
+
+                    </div>
+                </nav>
+            </div>
+            <main role="main" class="mh-500 mx-3">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/select2/js/select2.full.min.js"></script>
+    <script src="~/lib/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
+    <script src="~/lib/light-gallery/js/lightgallery-all.min.js"></script>
+    <!-- <script src="~/js/site.js" asp-append-version="true"></script> -->
+    
+    <script type="text/javascript">
+        $(document).ready(() => {
+            // Initiate the datepicker plugin
+            $('.datepicker').datepicker({
+                weekStart: 1,
+                //language: "vi",
+                autoclose: true,
+                todayHighlight: true
+            });
+
+            // Initialize Select2 Theme
+            $('.select2bs5').select2({
+                theme: 'bootstrap-5'
+            });
+
+            // Initiate light gallery plugin
+            $(".light-gallery").lightGallery({
+                selector: '.light-gallery-item',
+                showAfterLoad: true,
+                preload: 1
+            });
+
+            // Add red star for label that form element is required
+            $('form [required]').prev('label').append(' <span class="text-danger">*</span>');
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

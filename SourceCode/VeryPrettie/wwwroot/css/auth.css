@@ -1,0 +1,37 @@
+﻿a {
+  color: #444444;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+main {
+  height: 100%;
+  background: no-repeat center center scroll;
+  background-size: cover;
+  background-image: url(/img/bg-login.jpg);
+}
+main .login-form {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+}
+main .login-form .title {
+  display: block;
+  font-size: 38px;
+  font-weight: 500;
+  margin-top: 30px;
+}
+main .login-form .forgot-password:hover {
+  color: #F24CE4;
+}
+main .btn-primary {
+  background-color: #F24CE4;
+  color: #fff;
+  border-color: #F24CE4;
+  transition: all 0.3s ease;
+}
+main .btn-primary:hover {
+  border-color: #F24CE4;
+  background-color: #F24CE4;
+  filter: brightness(90%);
+}

@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "F:\\ProjectMT\\SourceCode\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{5D9739C2-70F6-4DA7-A064-33BF72F94F93}|VeryPrettie\\VeryPrettie.csproj|f:\\projectmt\\sourcecode\\veryprettie\\models\\cartmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D9739C2-70F6-4DA7-A064-33BF72F94F93}|VeryPrettie\\VeryPrettie.csproj|solutionrelative:veryprettie\\models\\cartmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D9739C2-70F6-4DA7-A064-33BF72F94F93}|VeryPrettie\\VeryPrettie.csproj|f:\\projectmt\\sourcecode\\veryprettie\\models\\entities\\menu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D9739C2-70F6-4DA7-A064-33BF72F94F93}|VeryPrettie\\VeryPrettie.csproj|solutionrelative:veryprettie\\models\\entities\\menu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "CartModel.cs",
+              "DocumentMoniker": "F:\\ProjectMT\\SourceCode\\VeryPrettie\\Models\\CartModel.cs",
+              "RelativeDocumentMoniker": "VeryPrettie\\Models\\CartModel.cs",
+              "ToolTip": "F:\\ProjectMT\\SourceCode\\VeryPrettie\\Models\\CartModel.cs",
+              "RelativeToolTip": "VeryPrettie\\Models\\CartModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-29T01:51:22.036Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Menu.cs",
+              "DocumentMoniker": "F:\\ProjectMT\\SourceCode\\VeryPrettie\\Models\\Entities\\Menu.cs",
+              "RelativeDocumentMoniker": "VeryPrettie\\Models\\Entities\\Menu.cs",
+              "ToolTip": "F:\\ProjectMT\\SourceCode\\VeryPrettie\\Models\\Entities\\Menu.cs",
+              "RelativeToolTip": "VeryPrettie\\Models\\Entities\\Menu.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-29T01:50:48.718Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

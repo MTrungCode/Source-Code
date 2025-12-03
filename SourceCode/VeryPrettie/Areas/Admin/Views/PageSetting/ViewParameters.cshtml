@@ -1,0 +1,160 @@
+﻿@using VeryPrettie.Common
+@using VeryPrettie.Models.Entities
+@using System
+@model ResponsePageList
+@{
+    ViewData["Title"] = "Page setting";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    List<dynamic> data = (Model.data == null) ? new List<dynamic>() : Model.data.ToList();
+    string errMsg = (ViewData["errMsg"] ?? string.Empty).ToString() ?? string.Empty;
+    ParameterGroup group = (ParameterGroup) ViewData["parent"];
+}
+
+<div class="container py-4">
+    @if(!string.IsNullOrEmpty(errMsg)) {
+        <div class="alert alert-danger" role="alert">
+            Error: @errMsg
+        </div>
+    }
+    <h5 class="mb-3">Page info setting</h5>
+
+    <nav aria-label="breadcrumb" class="my-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/page-setting">Page setting</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@group.Name</li>
+        </ol>
+    </nav>
+
+    <div class="bg-primary p-3">
+        <p class="fw-bold">Parameter of group setting: @group.Name</p>
+        <form id="add-form" method="post" action="/admin/page-setting/group/parameters/update">
+            <input type="hidden" name="ParamGroupId" value="@group.Id" />
+            <div id="form-items" style="max-height: 450px; overflow-y: auto; overflow-x: hidden">
+                @for (int i = 0; i < (data.Count() > 0 ? data.Count() : 1); i++) {
+                    var item = (data.Count() > 0) ? data[i] : null;
+                    <div class="row form-item">
+                        <div class="col-2">
+                            <div class="mb-3">
+                                <label class="form-label">Code</label>
+                                <input type="text" class="form-control" name="Code" value="@(item != null ? item.Code : "")" required />
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" name="Name" value="@(item != null ? item.Name : "")" required />
+                            </div>
+                        </div>
+                        <div class="col-1">
+                            <div class="mb-3">
+                                <label class="form-label">Sorting</label>
+                                <input type="number" class="form-control" name="Sorting" value="@(item != null ? item.Sorting : "")" required />
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <div class="mb-3">
+                                <label class="form-label">Content</label>
+                                <textarea class="form-control" name="Content" rows="1" value="@(item != null ? item.Content : "")" required>@(item != null ? item.Content : "")</textarea>
+                            </div>
+                        </div>
+                        <div class="col-1">
+                            <input type="hidden" class="form-control" name="Id" value="@(item != null ? item.Id : "")" />
+                            <div class="d-flex flex-column">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-danger remove" onclick="removeElement(event); onDelete(@i)">
+                                        <i class="icofont-trash"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-success" id="addRow" style="@(i > 0 ? "visibility: hidden;" : "")">
+                                        <i class="icofont-plus-circle"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <button type="submit" class="btn btn-sm btn-success">Save change</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: delete -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="delete-form" method="post" action="/admin/page-setting/group/parameters/delete">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+
+                    <p>Are you sure to delete?</p>
+                    <p class="text-danger" id="content"></p>
+
+                    <input id="Id" type="hidden" name="Id" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $('#addRow').on('click', function () {
+            const uniqueID = new Date().valueOf();
+            const clonedElement = $('#form-items .form-item').first().clone();
+            clonedElement.attr("id", uniqueID);
+            clonedElement.find("#addRow").css('visibility', 'hidden');
+            clonedElement.find(".btn.remove").attr("data-id", uniqueID).attr("onclick", "removeElement(event);");
+
+            // clear value before add
+            var controls = $(clonedElement).find(".form-control");
+            controls.each((j) => {
+                $(controls[j]).val(null);
+            });
+            $('#form-items').append(clonedElement);
+        });
+
+        function removeElement(event) {
+            var id = event.currentTarget.getAttribute("data-id");
+            $('#form-items').find('#' + id).remove();
+        }
+
+        $('#add-form').submit(function (e) {
+            var items = $(this).find(".form-item");
+            items.each((i) => {
+                var controls = $(items[i]).find(".form-control");
+                controls.each((j) => {
+                    var name = $(controls[j]).attr("name");
+                    $(controls[j]).attr("name", "parameters[" + i + "]." + name);
+                });
+            });
+        });
+
+        function onDelete(i) {
+            var form = $("#delete-form");
+            form.find("#Id").val(-1);
+            var content = "";
+            if (i >= 0) {
+                var data = (@Json.Serialize(data))[i];
+                console.log(data);
+                form.find("#Id").val(data["id"]);
+
+                content = data["name"];
+            }
+            if (i < 0) {
+                return;
+            }
+
+            form.find("#content").text(content);
+            $('#deleteModal').modal('show');
+        }
+    </script>
+}

@@ -1,0 +1,46 @@
+﻿@import "variable";
+
+a {
+    color: $default-color;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+main {
+    height: 100%;
+    background: no-repeat center center scroll;
+    background-size: cover;
+    background-image: url(/img/bg-login.jpg);
+
+    .login-form {
+        background: #fff;
+        border-radius: 10px;
+        padding: 20px;
+
+        .title {
+            display: block;
+            font-size: 38px;
+            font-weight: 500;
+            margin-top: 30px;
+        }
+
+        .forgot-password {
+            &:hover {
+                color: $razzle-dazzle-rose;
+            }
+        }
+    }
+
+    .btn-primary {
+        background-color: $razzle-dazzle-rose;
+        color: #fff;
+        border-color: $razzle-dazzle-rose;
+        transition: all 0.3s ease;
+
+        &:hover {
+            border-color: $razzle-dazzle-rose;
+            background-color: $razzle-dazzle-rose;
+            filter: brightness(90%);
+        }
+    }
+}

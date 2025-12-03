@@ -1,0 +1,166 @@
+﻿@using VeryPrettie.Common
+@using System.Collections.Specialized
+@using VeryPrettie.Models.Entities
+@model ResponsePageList
+@{
+    ViewData["Title"] = "Product";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<dynamic> data = (Model.data == null) ? new List<dynamic>() : Model.data.ToList();
+    ProductCategory category = (ProductCategory) ViewData["category"];
+
+    string keyword = (ViewData["k"] ?? string.Empty).ToString() ?? string.Empty;
+    string sort = (ViewData["sort"] ?? string.Empty).ToString() ?? string.Empty;
+    string mainPath = "/category?s=" + category.Slug;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product.css" asp-append-version="true" />
+}
+
+<section id="product">
+    <div class="container">
+        <h3 class="mb-4">@category.Name</h3>
+        <nav id="filter" class="navbar navbar-expand-lg navbar-light bg-light px-2">
+            <ul class="navbar-nav me-auto">
+                @{
+                    NameValueCollection query = System.Web.HttpUtility.ParseQueryString(string.Empty);
+                    if (!string.IsNullOrEmpty(keyword)) { query.Add("k", keyword); }
+                    if (!string.IsNullOrEmpty(sort)) { query.Add("sort", sort); }
+                    string queryParam = "";
+                    bool isActive = false;
+                }
+                <li class="nav-item">
+                    @{
+                        query.Set("sort", "0");
+                        queryParam = string.IsNullOrEmpty(query.ToString()) ? "" : ("&" + query.ToString());
+                        isActive = query.AllKeys.Contains("sort") && sort.Equals("0");
+                    }
+                    <a class="nav-link@(isActive ? " active" : "")" href="@(mainPath + queryParam)">Most view</a>
+                </li>
+                <li class="nav-item">
+                    @{
+                        query.Set("sort", "1");
+                        queryParam = string.IsNullOrEmpty(query.ToString()) ? "" : ("&" + query.ToString());
+                        isActive = query.AllKeys.Contains("sort") && sort.Equals("1");
+                    }
+                    <a class="nav-link@(isActive ? " active" : "")" href="@(mainPath + queryParam)">New product</a>
+                </li>
+                <li class="nav-item dropdown">
+                    @{
+                        isActive = query.AllKeys.Contains("sort") && (sort.Equals("2") || sort.Equals("3"));
+                    }
+                    <a class="nav-link@(isActive ? " active" : "") dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Filter @(sort.Equals("2") ? " - Price: Low to High" : sort.Equals("3") ? " - Price: High to Low" : "")
+                    </a>
+                    <ul class="dropdown-menu">
+                        @{
+                            query.Set("sort", "2");
+                            queryParam = string.IsNullOrEmpty(query.ToString()) ? "" : ("&" + query.ToString());
+                        }
+                        <li><a class="dropdown-item" href="@(mainPath + queryParam)">Price: Low to High</a></li>
+                        @{
+                            query.Set("sort", "3");
+                            queryParam = string.IsNullOrEmpty(query.ToString()) ? "" : ("&" + query.ToString());
+                        }
+                        <li><a class="dropdown-item" href="@(mainPath + queryParam)">Price: High to Low</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="bs-form-custom" method="get" action="/category">
+                <div class="input-group">
+                    <input type="hidden" name="s" value="@category.Slug" />
+                    <input type="text" class="form-control" placeholder="Type something to search" name="k" value="@keyword">
+                    <button class="btn btn-search" type="submit"><i class="icofont-search-1"></i></button>
+                </div>
+            </form>
+        </nav>
+
+        <div class="product-list mt-3">
+            <div class="row">
+                @foreach (var item in data) {
+                    List<ProductImage> images = item.ProductImages;
+                    string avatar = images.Count() > 0 ? images.First().Url : "img/no-image.jpg";
+                    <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
+                        <div class="product-item border">
+                            <a href="/product?s=@item.Slug" onclick="productView(@item.Id)">
+                                <div class="thumb-container">
+                                    <div class="thumb-preview" style="background-image: url('/@avatar')"></div>
+                                </div>
+                                <div class="title text-center">@item.Name</div>
+                                <div class="meta">
+                                    @{
+                                        double discount = item.Discount ?? 0;
+                                        double price = item.Price;
+                                        int compare = DateTime.Compare(item.PromotionEnd ?? DateTime.Today.AddDays(-1), DateTime.Now);
+                                        double newPrice = (discount == 0 || compare < 0) ? price : (price - discount);
+                                    }
+                                    <div class="d-flex align-items-center">
+                                        @if (newPrice != price) {
+                                            <s class="me-2">$ @price</s>
+                                        }
+                                        <div class="text-danger">$ @newPrice</div>
+                                    </div>
+                                    <div>@item.ViewCount @(item.ViewCount > 1 ? " views" : "view")</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.total_page > 1) {
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    @if (Model.current_page > 1) {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", 
+                                new { page = Model.current_page - 1, size = Model.page_size, k = keyword, sort = sort })" 
+                                    aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    }
+                    @for (int i = 1; i <= Model.total_page; i++) {
+                        <li class="page-item @(i == Model.current_page ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", 
+                                new { page = i, size = Model.page_size, k = keyword, sort = sort })">@i</a>
+                        </li>
+                    }
+                    @if (Model.current_page < Model.total_page) {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", 
+                                new { page = Model.current_page + 1, size = Model.page_size, k = keyword, sort = sort })"
+                                    aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script type="text/javascript">
+        function productView(id) {
+            var data = new FormData();
+            data.append("id", id);
+            $.ajax({
+                type: "POST",
+                url: "/product/increase-view-count",
+                processData: false,
+                contentType: false,
+                async: false,
+                data: data,
+                success: function (result) {
+                    if (result.error) { console.log(result.msg); }
+                }, error: function (error) {
+                    console.error(error);
+                }
+            });
+        }
+    </script>
+}

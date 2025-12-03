@@ -1,0 +1,29 @@
+﻿@{
+    Layout = "~/Views/Shared/_ErrorLayout.cshtml";
+    ViewBag.Title = "404 Not Found";
+}
+
+@section Styles {
+    <style type="text/css">
+        .not-found .icon {
+            font-size: 200px;
+            color: grey;
+        }
+
+        .not-found .content {
+            font-size: 25px;
+            color: grey;
+        }
+    </style>
+}
+
+<div class="vh-100">
+    <div class="not-found d-flex flex-column align-items-center justify-content-center">
+        <div class="icon"><i class="icofont-sad"></i></div>
+        <div class="content fst-italic mb-5">PAGE NOT FOUND</div>
+        <div class="d-flex flex-wrap">
+                <a onclick="history.go(-1);" class="btn btn-lg btn-secondary me-3">BACK</a>
+            <button class="btn btn-lg btn-primary">HOME</button>
+        </div>
+    </div>
+</div>
